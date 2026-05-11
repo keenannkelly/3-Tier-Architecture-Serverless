@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serverless 3-Tier App</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px 0; cursor: pointer; }
+        input { padding: 8px; margin: 5px 0; width: 300px; }
+        #users { margin-top: 20px; }
+        .user { padding: 10px; border: 1px solid #ddd; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>User Management App</h1>
+    
+    <div>
+        <h2>Add User</h2>
+        <input type="text" id="name" placeholder="Name"><br>
+        <input type="email" id="email" placeholder="Email"><br>
+        <button onclick="addUser()">Add User</button>
+    </div>
+    
+    <div>
+        <h2>Users</h2>
+        <button onclick="getUsers()">Load Users</button>
+        <div id="users"></div>
+    </div>
+
+    <script>
+        const API_URL = 'https://s96idup18k.execute-api.us-east-2.amazonaws.com/users'; // Replace with your API URL
+        
+        async function getUsers() {
+            try {
+                const response = await fetch(`${API_URL}/users`);
+                const users = await response.json();
+                
+                const usersDiv = document.getElementById('users');
+                usersDiv.innerHTML = users.map(user => `
+                    <div class="user">
+                        <strong>${user.name}</strong> - ${user.email}
+                    </div>
+                `).join('');
+            } catch (error) {
+                alert('Error loading users: ' + error.message);
+            }
+        }
+        
+        async function addUser() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            
+            if (!name || !email) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/users`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+                
+                if (response.ok) {
+                    alert('User added successfully!');
+                    document.getElementById('name').value = '';
+                    document.getElementById('email').value = '';
+                    getUsers();
+                }
+            } catch (error) {
+                alert('Error adding user: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
